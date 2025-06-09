@@ -21,6 +21,7 @@ app.listen(port, () => {
   console.log(`Athletic_Hub code server is running on port ${port}`)
 })
 
+
 // Mongodb atlas:
 
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@phero1.w4yidho.mongodb.net/?retryWrites=true&w=majority&appName=PHERO1`;
