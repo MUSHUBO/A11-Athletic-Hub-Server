@@ -10,13 +10,12 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-
-// API
+// API:
 app.get('/', (req, res) => {
   res.send('Athletic_Hub Is Cooking!')
 });
 
-// listener
+// listener:
 app.listen(port, () => {
   console.log(`Athletic_Hub code server is running on port ${port}`)
 })
