@@ -38,6 +38,27 @@ async function run() {
     try {
         // Connect the client to the server	(optional starting in v4.7)
         await client.connect();
+
+
+        // Collection Build
+        const eventsCollection = client.db('athleticHubDB').collection('events');
+
+        // Athletic API
+        app.get('/events', async (req, res) => {
+            const cursor = eventsCollection.find();
+            const result = await cursor.toArray();
+            res.send(result);
+        })
+
+        app.post('/events', async (req, res) => {
+            const newEvent = req.body;
+            console.log(newEvent);
+            const result = await eventsCollection.insertOne(newEvent);
+            
+        })
+
+
+
         // Send a ping to confirm a successful connection
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
