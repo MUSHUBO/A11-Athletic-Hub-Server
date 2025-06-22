@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 3000;
@@ -43,19 +43,27 @@ async function run() {
         // Collection Build
         const eventsCollection = client.db('athleticHubDB').collection('events');
 
+        
         // Athletic API
         app.get('/events', async (req, res) => {
             const cursor = eventsCollection.find();
             const result = await cursor.toArray();
             res.send(result);
-        })
+        });
+
+        app.get('/events/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) }
+            const result = await eventsCollection.findOne(query);
+            res.send(result);
+        });
 
         app.post('/events', async (req, res) => {
             const newEvent = req.body;
             console.log(newEvent);
             const result = await eventsCollection.insertOne(newEvent);
-            
-        })
+            res.send(result);
+        });
 
 
 
