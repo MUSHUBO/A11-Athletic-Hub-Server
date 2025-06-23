@@ -12,12 +12,12 @@ app.use(express.json());
 
 // API:
 app.get('/', (req, res) => {
-  res.send('Athletic_Hub Is Cooking!')
+    res.send('Athletic_Hub Is Cooking!')
 });
 
 // listener:
 app.listen(port, () => {
-  console.log(`Athletic_Hub code server is running on port ${port}`)
+    console.log(`Athletic_Hub code server is running on port ${port}`)
 })
 
 
@@ -43,7 +43,7 @@ async function run() {
         // Collection Build
         const eventsCollection = client.db('athleticHubDB').collection('events');
 
-        
+
         // Athletic API
         app.get('/events', async (req, res) => {
             const cursor = eventsCollection.find();
@@ -58,6 +58,12 @@ async function run() {
             res.send(result);
         });
 
+        app.get('/featured-events', async (req, res) => {
+            const cursor = eventsCollection.find().sort({ eventDate: 1 }).limit(6);
+            const result = await cursor.toArray();
+            res.send(result);
+        });
+        
         app.post('/events', async (req, res) => {
             const newEvent = req.body;
             console.log(newEvent);
