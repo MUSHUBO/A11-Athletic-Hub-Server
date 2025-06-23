@@ -42,9 +42,10 @@ async function run() {
 
         // Collection Build
         const eventsCollection = client.db('athleticHubDB').collection('events');
+        const testimonialsCollection = client.db('athleticHubDB').collection('testimonials');
 
 
-        // Athletic API
+        // Athletic Events API
         app.get('/events', async (req, res) => {
             const cursor = eventsCollection.find();
             const result = await cursor.toArray();
@@ -68,6 +69,14 @@ async function run() {
             const newEvent = req.body;
             console.log(newEvent);
             const result = await eventsCollection.insertOne(newEvent);
+            res.send(result);
+        });
+
+
+        // Athletic Testimonials API
+        app.get('/testimonials', async (req, res) => {
+            const cursor = testimonialsCollection.find();
+            const result = await cursor.toArray();
             res.send(result);
         });
 
