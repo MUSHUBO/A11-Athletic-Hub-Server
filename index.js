@@ -66,7 +66,7 @@ async function run() {
             const result = await cursor.toArray();
             res.send(result);
         });
-        
+
         app.post('/events', async (req, res) => {
             const newEvent = req.body;
             console.log(newEvent);
@@ -84,7 +84,7 @@ async function run() {
 
 
         // Athletic PopularSports API
-        app.get('/popularSports', async(req, res) => {
+        app.get('/popularSports', async (req, res) => {
             const cursor = popularSportsCollection.find();
             const result = await cursor.toArray();
             res.send(result);
@@ -92,7 +92,16 @@ async function run() {
 
 
         // Athletic Event Booking API:
-        app.post('/booking', async(req, res) => {
+        app.get('/bookings', async (req, res) => {
+            const email = req.query.email;
+            const query = {
+                user_email: email
+            };
+            const result = await bookingCollection.find(query).toArray();
+            res.send(result);
+        });
+
+        app.post('/booking', async (req, res) => {
             const bookingData = req.body;
             // console.log(bookingData);
             const result = await bookingCollection.insertOne(bookingData);
