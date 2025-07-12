@@ -44,7 +44,7 @@ async function run() {
         const eventsCollection = client.db('athleticHubDB').collection('events');
         const testimonialsCollection = client.db('athleticHubDB').collection('testimonials');
         const popularSportsCollection = client.db('athleticHubDB').collection('popularSports');
-        const bookingCollection = client.db('athleticHubDB').collection('booking');
+        const bookingCollection = client.db('athleticHubDB').collection('bookings');
 
 
         // Athletic Events API:
@@ -101,10 +101,19 @@ async function run() {
             res.send(result);
         });
 
-        app.post('/booking', async (req, res) => {
+        app.post('/bookings', async (req, res) => {
             const bookingData = req.body;
             // console.log(bookingData);
             const result = await bookingCollection.insertOne(bookingData);
+            res.send(result);
+        });
+
+        app.delete('/bookings/:id', async (req, res) => {
+            const id = req.params.id;
+            const  query = {
+                _id: new ObjectId(id)
+            };
+            const result = await bookingCollection.deleteOne(query);
             res.send(result);
         });
 
