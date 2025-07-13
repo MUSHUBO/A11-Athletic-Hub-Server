@@ -87,6 +87,16 @@ async function run() {
             res.send(result);
         });
 
+            // Manage-Events:
+        app.delete('/events/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = {
+                _id: new ObjectId(id)
+            }
+            const result = await eventsCollection.deleteOne(query);
+            res.send(result);
+        });
+
 
         // Athletic Testimonials API:
         app.get('/testimonials', async (req, res) => {
