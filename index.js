@@ -61,9 +61,22 @@ async function run() {
             res.send(result);
         });
 
+            // Featured-Events:
         app.get('/featured-events', async (req, res) => {
             const cursor = eventsCollection.find().sort({ eventDate: 1 }).limit(6);
             const result = await cursor.toArray();
+            res.send(result);
+        });
+
+            // Manage-Events:
+        app.get('/myEvents', async (req, res) => {
+            const email = req.query.user_email;
+            console.log("👉 Filter by email:", email);
+            
+            const query = {
+                creatorEmail: email
+            };
+            const result = await eventsCollection.find(query).toArray();
             res.send(result);
         });
 
