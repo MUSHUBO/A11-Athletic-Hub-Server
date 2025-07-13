@@ -104,13 +104,22 @@ async function run() {
         app.post('/bookings', async (req, res) => {
             const bookingData = req.body;
             // console.log(bookingData);
+            const { user_email, eventId } = bookingData;
+
+            // 1. founding/check for existing booking:
+            const existingBooking = await bookingCollection.findOne({ user_email, eventId });
+
+            if (existingBooking) {
+                return res.status(400).send({ message: 'Already booked this event' });
+            }
+
             const result = await bookingCollection.insertOne(bookingData);
             res.send(result);
         });
 
         app.delete('/bookings/:id', async (req, res) => {
             const id = req.params.id;
-            const  query = {
+            const query = {
                 _id: new ObjectId(id)
             };
             const result = await bookingCollection.deleteOne(query);
