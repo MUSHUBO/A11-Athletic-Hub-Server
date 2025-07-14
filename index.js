@@ -88,6 +88,20 @@ async function run() {
         });
 
             // Manage-Events:
+        app.put('/events/:id', async (req, res) => {
+            const id = req.params.id;
+            const update = req.body;
+            const filter = {
+                _id: new ObjectId(id)
+            };
+            const updateDoc = {
+                $set: update,
+            };
+            const result = await eventsCollection.updateOne(filter, updateDoc);
+            res.send(result);
+        })
+
+            // Manage-Events:
         app.delete('/events/:id', async (req, res) => {
             const id = req.params.id;
             const query = {
