@@ -61,18 +61,18 @@ async function run() {
             res.send(result);
         });
 
-            // Featured-Events:
+        // Featured-Events:
         app.get('/featured-events', async (req, res) => {
             const cursor = eventsCollection.find().sort({ eventDate: 1 }).limit(6);
             const result = await cursor.toArray();
             res.send(result);
         });
 
-            // Manage-Events:
+        // Manage-Events:
         app.get('/myEvents', async (req, res) => {
             const email = req.query.user_email;
             console.log("👉 Filter by email:", email);
-            
+
             const query = {
                 creatorEmail: email
             };
@@ -87,7 +87,7 @@ async function run() {
             res.send(result);
         });
 
-            // Manage-Events:
+        // Manage-Events:
         app.put('/events/:id', async (req, res) => {
             const id = req.params.id;
             const update = req.body;
@@ -101,7 +101,7 @@ async function run() {
             res.send(result);
         })
 
-            // Manage-Events:
+        // Manage-Events:
         app.delete('/events/:id', async (req, res) => {
             const id = req.params.id;
             const query = {
@@ -110,6 +110,15 @@ async function run() {
             const result = await eventsCollection.deleteOne(query);
             res.send(result);
         });
+
+        // book event
+        app.get('/otherEvents', async (req, res) => {
+            const email = req.query.email; // current user email
+            const query = { creatorEmail: { $ne: email } }; // $ne = not equal
+            const result = await eventsCollection.find(query).toArray();
+            res.send(result);
+        });
+
 
 
         // Athletic Testimonials API:
