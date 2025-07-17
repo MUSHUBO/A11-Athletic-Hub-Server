@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const jwt = require('jsonwebtoken');
+const cookieParser = require('cookie-parser');
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 require('dotenv').config();
 const app = express();
@@ -7,8 +9,39 @@ const port = process.env.PORT || 3000;
 
 
 // Middleware:
-app.use(cors());
+app.use(cors({
+    origin: [
+        'http://localhost:5173',
+        'https://a11-athletic-hub-platform.web.app'
+    ],
+    credentials: true
+}));
 app.use(express.json());
+app.use(cookieParser());
+
+const logger = (req, res, next) => {
+    console.log('Inside the logger Middleware');
+    next();
+};
+
+const verifyToken = (req, res, next) => {
+    const token = req?.cookies?.token;
+    console.log('Cookie in the Middleware:', token);
+    if (!token) {
+        return res.status(401).send({ message: 'Unauthorized Access' })
+    }
+
+    // verify token
+    jwt.verify(token, process.env.JWT_ACCESS_SECRET, (err, decoded) => {
+        if (err) {
+            return res.status(401).send({ message: 'Unauthorized Access' })
+        }
+        req.decoded = decoded;
+        // console.log(decoded);
+        next();
+    })
+
+}
 
 // API:
 app.get('/', (req, res) => {
@@ -46,6 +79,25 @@ async function run() {
         const popularSportsCollection = client.db('athleticHubDB').collection('popularSports');
         const bookingCollection = client.db('athleticHubDB').collection('bookings');
 
+
+        // JWT Token:
+        app.post('/jwt', async (req, res) => {
+            const userData = req.body;
+
+            const token = jwt.sign(userData, process.env.JWT_ACCESS_SECRET, {
+                expiresIn: '2h'
+            });
+
+            // set token in the cookies
+            res.cookie('token', token, {
+                httpOnly: true,
+                secure: true, // make sure your site is https hosted
+                sameSite: 'None', // to allow cross-origin cookies
+                maxAge: 24 * 60 * 60 * 1000 // 1 day
+            });
+
+            res.send({ success: true });
+        });
 
         // Athletic Events API:
         app.get('/events', async (req, res) => {
@@ -138,8 +190,14 @@ async function run() {
 
 
         // Athletic Event Booking API:
-        app.get('/bookings', async (req, res) => {
+        app.get('/bookings', logger, verifyToken, async (req, res) => {
             const email = req.query.email;
+
+            // console.log('Inside Booking API',req.cookies);
+            if (email !== req.decoded.email) {
+                return res.status(403).send({ message: 'Forbidden Access' })
+            };
+
             const query = {
                 user_email: email
             };
