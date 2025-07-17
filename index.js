@@ -90,7 +90,7 @@ async function run() {
 
             // set token in the cookies
             res.cookie('token', token, {
-                httpOnly: true,
+                httpOnly: true, // for 
                 secure: true, // make sure your site is https hosted
                 sameSite: 'None', // to allow cross-origin cookies
                 maxAge: 24 * 60 * 60 * 1000 // 1 day
@@ -99,6 +99,8 @@ async function run() {
             res.send({ success: true });
         });
 
+
+
         // Athletic Events API:
         app.get('/events', async (req, res) => {
             const cursor = eventsCollection.find();
@@ -106,24 +108,29 @@ async function run() {
             res.send(result);
         });
 
-        app.get('/events/:id', async (req, res) => {
+            // Get for: Event-details, Update-event,
+        app.get('/events/:id', logger, verifyToken, async (req, res) => {
             const id = req.params.id;
             const query = { _id: new ObjectId(id) }
             const result = await eventsCollection.findOne(query);
             res.send(result);
         });
 
-        // Featured-Events:
+            // Featured-Events:
         app.get('/featured-events', async (req, res) => {
             const cursor = eventsCollection.find().sort({ eventDate: 1 }).limit(6);
             const result = await cursor.toArray();
             res.send(result);
         });
 
-        // Manage-Events:
-        app.get('/myEvents', async (req, res) => {
+            // Manage-Events:
+        app.get('/myEvents', logger, verifyToken, async (req, res) => {
             const email = req.query.user_email;
-            console.log("👉 Filter by email:", email);
+            // console.log("Filter by email:", email);
+
+            if (email !== req.decoded.email) {
+                return res.status(403).send({ message: 'Forbidden Access' })
+            };
 
             const query = {
                 creatorEmail: email
@@ -132,15 +139,24 @@ async function run() {
             res.send(result);
         });
 
-        app.post('/events', async (req, res) => {
+            // Book Event:
+        app.get('/otherEvents', logger, verifyToken, async (req, res) => {
+            const email = req.query.email; // current user email
+            const query = { creatorEmail: { $ne: email } }; // $ne = not equal
+            const result = await eventsCollection.find(query).toArray();
+            res.send(result);
+        });
+
+            // Create event
+        app.post('/events', logger, verifyToken, async (req, res) => {
             const newEvent = req.body;
             console.log(newEvent);
             const result = await eventsCollection.insertOne(newEvent);
             res.send(result);
         });
 
-        // Manage-Events:
-        app.put('/events/:id', async (req, res) => {
+            // Manage-Events: Update event:
+        app.put('/events/:id', logger, verifyToken, async (req, res) => {
             const id = req.params.id;
             const update = req.body;
             const filter = {
@@ -153,21 +169,13 @@ async function run() {
             res.send(result);
         })
 
-        // Manage-Events:
-        app.delete('/events/:id', async (req, res) => {
+            // Manage-Events:
+        app.delete('/events/:id', logger, verifyToken, async (req, res) => {
             const id = req.params.id;
             const query = {
                 _id: new ObjectId(id)
             }
             const result = await eventsCollection.deleteOne(query);
-            res.send(result);
-        });
-
-        // book event
-        app.get('/otherEvents', async (req, res) => {
-            const email = req.query.email; // current user email
-            const query = { creatorEmail: { $ne: email } }; // $ne = not equal
-            const result = await eventsCollection.find(query).toArray();
             res.send(result);
         });
 
@@ -189,6 +197,7 @@ async function run() {
         });
 
 
+
         // Athletic Event Booking API:
         app.get('/bookings', logger, verifyToken, async (req, res) => {
             const email = req.query.email;
@@ -205,7 +214,7 @@ async function run() {
             res.send(result);
         });
 
-        app.post('/bookings', async (req, res) => {
+        app.post('/bookings', logger, verifyToken, async (req, res) => {
             const bookingData = req.body;
             // console.log(bookingData);
             const { user_email, eventId } = bookingData;
@@ -221,7 +230,7 @@ async function run() {
             res.send(result);
         });
 
-        app.delete('/bookings/:id', async (req, res) => {
+        app.delete('/bookings/:id', logger, verifyToken, async (req, res) => {
             const id = req.params.id;
             const query = {
                 _id: new ObjectId(id)
